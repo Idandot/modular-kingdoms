@@ -13,29 +13,35 @@ signal movement_finished
 func _ready() -> void:
 	current_movement = movement_points
 	add_to_group("Units")
+	deactivate()
 
 func start_turn() -> void:
 	current_movement = movement_points
+	deactivate()
+
+func activate() -> void:
 	play(&"Active")
+
+func deactivate() -> void:
+	if is_moving:
+		return
+	play("Idle")
+	if get_reachable_cells().size() > 1:
+		play("IdleCanMove")
 
 func can_move_to(target_cell: Vector2i) -> bool:
 	if is_moving or current_movement <= 0:
-		print("cannot move due to movement or lack of points")
 		return false
 	if _is_cell_occupied(target_cell):
-		print("cannot move due to occupied cell")
 		return false
 	var from_cell := tile_map.local_to_map(tile_map.to_local(global_position))
 	if from_cell == target_cell:
-		print("cannot move due to short path")
 		return false
 	var path := _find_path(from_cell, target_cell)
 	if path.is_empty():
-		print("cannot move, path not found")
 		return false
 	var cost := _path_cost(path)
 	if cost > current_movement:
-		print("cannot move, path costs too much")
 		return false
 	return true
 
@@ -113,10 +119,7 @@ func _move_along_path(path: Array[Vector2i]) -> void:
 		tween.tween_property(self, "global_position", tile_map.to_global(target_pos), move_duration_per_cell)
 		await tween.finished
 	is_moving = false
-	play("Active")
-	set_frame_and_progress(0, 0)
-	stop()
-	
+	deactivate()
 
 func get_reachable_cells() -> Dictionary:
 	var from := tile_map.local_to_map(tile_map.to_local(global_position))
