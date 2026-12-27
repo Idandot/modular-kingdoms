@@ -1,0 +1,55 @@
+[gd_scene format=4 uid="uid://beqaixssfjnek"]
+
+[ext_resource type="Script" uid="uid://cyvqnpwwewiqc" path="res://GameManager.gd" id="1_musxc"]
+[ext_resource type="Texture2D" uid="uid://ctqevxcafnkv4" path="res://Art.png" id="1_ttbo7"]
+[ext_resource type="Texture2D" uid="uid://d20j2sy3rbees" path="res://Hero.png" id="2_hvnqj"]
+[ext_resource type="Script" uid="uid://bwrj1rk48vwu3" path="res://Unit.gd" id="3_musxc"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_b278l"]
+texture = ExtResource("1_ttbo7")
+0:0/0 = 0
+0:0/0/custom_data_0 = 2
+1:0/0 = 0
+1:0/0/custom_data_0 = 1
+2:0/0 = 0
+2:0/0/custom_data_0 = -1
+3:0/0 = 0
+3:0/0/custom_data_0 = 3
+0:1/0 = 0
+0:1/0/custom_data_0 = 2
+
+[sub_resource type="TileSet" id="TileSet_k6106"]
+custom_data_layer_0/name = "movement_cost"
+custom_data_layer_0/type = 2
+sources/1 = SubResource("TileSetAtlasSource_b278l")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hvnqj"]
+texture = ExtResource("1_ttbo7")
+1:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_hvnqj"]
+sources/0 = SubResource("TileSetAtlasSource_hvnqj")
+
+[node name="Node2D" type="Node2D" unique_id=660481769 node_paths=PackedStringArray("unit", "tilemap", "highlight_layer")]
+script = ExtResource("1_musxc")
+unit = NodePath("Unit")
+tilemap = NodePath("MapLayer")
+highlight_layer = NodePath("HighlightLayer")
+
+[node name="MapLayer" type="TileMapLayer" parent="." unique_id=734367180]
+position = Vector2(572.99994, 319.99997)
+scale = Vector2(3.5, 3.5)
+tile_map_data = PackedByteArray("AAD7//v/AQACAAAAAAD7//z/AQACAAAAAAD7//3/AQACAAAAAAD7//7/AQAAAAAAAAD7////AQABAAAAAAD7/wAAAQAAAAAAAAD7/wEAAQAAAAAAAAD7/wIAAQAAAAAAAAD7/wMAAQAAAAAAAAD7/wQAAQAAAAAAAAD8//v/AQACAAAAAAD8//z/AQACAAAAAAD8//3/AQACAAAAAAD8//7/AQAAAAAAAAD8////AQABAAAAAAD8/wAAAQAAAAAAAAD8/wEAAQAAAAAAAAD8/wIAAQAAAAAAAAD8/wMAAQAAAAEAAAD8/wQAAQAAAAAAAAD9//v/AQACAAAAAAD9//z/AQACAAAAAAD9//3/AQACAAAAAAD9//7/AQAAAAAAAAD9////AQABAAAAAAD9/wAAAQAAAAAAAAD9/wEAAQAAAAAAAAD9/wIAAQAAAAAAAAD9/wMAAQAAAAAAAAD9/wQAAQAAAAAAAAD+//v/AQACAAAAAAD+//z/AQACAAAAAAD+//3/AQAAAAAAAAD+//7/AQAAAAAAAAD+////AQABAAAAAAD+/wAAAQAAAAAAAAD+/wEAAQAAAAAAAAD+/wIAAQAAAAAAAAD+/wMAAQAAAAAAAAD+/wQAAQAAAAAAAAD///v/AQACAAAAAAD///z/AQAAAAAAAAD///3/AQAAAAAAAAD///7/AQAAAAAAAAD/////AQABAAAAAAD//wAAAQAAAAAAAAD//wEAAQAAAAAAAAD//wIAAQAAAAAAAAD//wMAAQAAAAAAAAD//wQAAQAAAAAAAAAAAPv/AQAAAAAAAAAAAPz/AQAAAAAAAAAAAP3/AQAAAAAAAAAAAP7/AQAAAAAAAAAAAP//AQABAAAAAAAAAAAAAQABAAAAAAAAAAEAAQAAAAAAAAAAAAIAAQAAAAAAAAAAAAMAAQAAAAAAAAAAAAQAAQACAAAAAAABAPv/AQAAAAAAAAABAPz/AQAAAAAAAAABAP3/AQAAAAAAAAABAP7/AQAAAAAAAAABAP//AQAAAAAAAAABAAAAAQABAAAAAAABAAEAAQAAAAAAAAABAAIAAQAAAAAAAAABAAMAAQAAAAAAAAABAAQAAQACAAAAAAACAPv/AQAAAAAAAAACAPz/AQAAAAAAAAACAP3/AQAAAAAAAAACAP7/AQAAAAAAAAACAP//AQAAAAAAAAACAAAAAQABAAAAAAACAAEAAQADAAAAAAACAAIAAQAAAAAAAAACAAMAAQACAAAAAAACAAQAAQACAAAAAAADAPv/AQAAAAAAAAADAPz/AQAAAAEAAAADAP3/AQAAAAAAAAADAP7/AQADAAAAAAADAP//AQADAAAAAAADAAAAAQADAAAAAAADAAEAAQADAAAAAAADAAIAAQADAAAAAAADAAMAAQACAAAAAAADAAQAAQACAAAAAAAEAPv/AQAAAAAAAAAEAPz/AQAAAAAAAAAEAP3/AQAAAAAAAAAEAP7/AQADAAAAAAAEAP//AQADAAAAAAAEAAAAAQADAAAAAAAEAAEAAQADAAAAAAAEAAIAAQADAAAAAAAEAAMAAQACAAAAAAAEAAQAAQACAAAAAAA=")
+tile_set = SubResource("TileSet_k6106")
+
+[node name="HighlightLayer" type="TileMapLayer" parent="." unique_id=1860539589]
+position = Vector2(572.99994, 319.99997)
+scale = Vector2(3.5, 3.5)
+tile_set = SubResource("TileSet_hvnqj")
+
+[node name="Unit" type="Sprite2D" parent="." unique_id=1064453252 node_paths=PackedStringArray("tile_map")]
+position = Vector2(600.99994, 347.99997)
+scale = Vector2(3.5, 3.5)
+texture = ExtResource("2_hvnqj")
+script = ExtResource("3_musxc")
+tile_map = NodePath("../MapLayer")
