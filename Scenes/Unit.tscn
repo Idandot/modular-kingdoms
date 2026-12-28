@@ -1,11 +1,19 @@
 [gd_scene format=3 uid="uid://dn5yahvusk724"]
 
-[ext_resource type="Texture2D" uid="uid://d20j2sy3rbees" path="res://Hero.png" id="1_ypl2c"]
-[ext_resource type="Script" uid="uid://bwrj1rk48vwu3" path="res://Unit.gd" id="2_lqx2h"]
+[ext_resource type="Shader" uid="uid://bdps0rl1wguxu" path="res://Shaders/Unit.gdshader" id="1_lqx2h"]
+[ext_resource type="Texture2D" uid="uid://xydpr5baj4j1" path="res://Resources/Unit.png" id="1_ypl2c"]
+[ext_resource type="Script" uid="uid://bwrj1rk48vwu3" path="res://Scripts/Unit.gd" id="2_lqx2h"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ypl2c"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2n4df"]
+resource_local_to_scene = true
+shader = ExtResource("1_lqx2h")
+shader_parameter/replace_color = Color(0.412, 0.416, 0.416, 1)
+shader_parameter/team_color = Color(0, 0, 1, 1)
+shader_parameter/tolerance = 0.02
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lqx2h"]
 atlas = ExtResource("1_ypl2c")
-region = Rect2(0, 0, 16, 16)
+region = Rect2(16, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lvdn7"]
 atlas = ExtResource("1_ypl2c")
@@ -39,23 +47,23 @@ region = Rect2(48, 16, 16, 16)
 atlas = ExtResource("1_ypl2c")
 region = Rect2(64, 16, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_lqx2h"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_8xft0"]
 atlas = ExtResource("1_ypl2c")
 region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1y2wx"]
+atlas = ExtResource("1_ypl2c")
+region = Rect2(16, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tduo0"]
 atlas = ExtResource("1_ypl2c")
 region = Rect2(0, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_8xft0"]
-atlas = ExtResource("1_ypl2c")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1y2wx"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ex5vl"]
 atlas = ExtResource("1_ypl2c")
 region = Rect2(16, 32, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ex5vl"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_mid4k"]
 atlas = ExtResource("1_ypl2c")
 region = Rect2(32, 32, 16, 16)
 
@@ -63,7 +71,7 @@ region = Rect2(32, 32, 16, 16)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ypl2c")
+"texture": SubResource("AtlasTexture_lqx2h")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_lvdn7")
@@ -90,7 +98,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_tpplu")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_lqx2h")
+"texture": SubResource("AtlasTexture_8xft0")
 }],
 "loop": 1,
 "name": &"Active",
@@ -98,7 +106,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_tduo0")
+"texture": SubResource("AtlasTexture_1y2wx")
 }],
 "loop": 1,
 "name": &"Idle",
@@ -106,7 +114,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_8xft0")
+"texture": SubResource("AtlasTexture_tduo0")
 }],
 "loop": 1,
 "name": &"IdleCanMove",
@@ -114,10 +122,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1y2wx")
+"texture": SubResource("AtlasTexture_ex5vl")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ex5vl")
+"texture": SubResource("AtlasTexture_mid4k")
 }],
 "loop": 1,
 "name": &"Running",
@@ -125,8 +133,9 @@ animations = [{
 }]
 
 [node name="Unit" type="AnimatedSprite2D" unique_id=1638700011 groups=["Units"]]
+material = SubResource("ShaderMaterial_2n4df")
 scale = Vector2(3.5, 3.5)
 sprite_frames = SubResource("SpriteFrames_c58w5")
 animation = &"Active"
-frame_progress = 0.96579176
+frame_progress = 0.5482796
 script = ExtResource("2_lqx2h")

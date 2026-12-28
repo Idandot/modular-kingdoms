@@ -16,8 +16,12 @@ func _ready() -> void:
 	for unit in get_tree().get_nodes_in_group("Units"):
 		if unit is Unit:
 			units.append(unit)
+	
+	var i: int = 0
 	for unit in units:
 		unit.movement_finished.connect(_on_movement_finished)
+		unit.set_team(i, 2)
+		i += 1
 
 func _unhandled_input(event: InputEvent) -> void:
 	var mouse_event: InputEventMouseButton

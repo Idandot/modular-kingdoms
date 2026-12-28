@@ -1,8 +1,9 @@
 [gd_scene format=4 uid="uid://beqaixssfjnek"]
 
-[ext_resource type="Script" uid="uid://cyvqnpwwewiqc" path="res://GameManager.gd" id="1_musxc"]
-[ext_resource type="Texture2D" uid="uid://ctqevxcafnkv4" path="res://Art.png" id="1_ttbo7"]
-[ext_resource type="PackedScene" uid="uid://dn5yahvusk724" path="res://Unit.tscn" id="3_hvnqj"]
+[ext_resource type="Script" uid="uid://cyvqnpwwewiqc" path="res://Scripts/GameManager.gd" id="1_musxc"]
+[ext_resource type="Texture2D" uid="uid://ctqevxcafnkv4" path="res://Resources/Art.png" id="1_ttbo7"]
+[ext_resource type="PackedScene" uid="uid://dn5yahvusk724" path="res://Scenes/Unit.tscn" id="3_hvnqj"]
+[ext_resource type="Shader" uid="uid://bdps0rl1wguxu" path="res://Shaders/Unit.gdshader" id="4_musxc"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_b278l"]
 texture = ExtResource("1_ttbo7")
@@ -29,6 +30,20 @@ texture = ExtResource("1_ttbo7")
 [sub_resource type="TileSet" id="TileSet_hvnqj"]
 sources/0 = SubResource("TileSetAtlasSource_hvnqj")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_musxc"]
+resource_local_to_scene = true
+shader = ExtResource("4_musxc")
+shader_parameter/replace_color = Color(0.412, 0.416, 0.416, 1)
+shader_parameter/team_color = Color(0, 0, 1, 1)
+shader_parameter/tolerance = 0.02
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_teshm"]
+resource_local_to_scene = true
+shader = ExtResource("4_musxc")
+shader_parameter/replace_color = Color(0.412, 0.416, 0.416, 1)
+shader_parameter/team_color = Color(0, 0, 1, 1)
+shader_parameter/tolerance = 0.02
+
 [node name="Node2D" type="Node2D" unique_id=660481769 node_paths=PackedStringArray("tilemap", "highlight_layer")]
 script = ExtResource("1_musxc")
 tilemap = NodePath("MapLayer")
@@ -46,11 +61,13 @@ scale = Vector2(3.5, 3.5)
 tile_set = SubResource("TileSet_hvnqj")
 
 [node name="Unit" parent="." unique_id=156664902 node_paths=PackedStringArray("tile_map") instance=ExtResource("3_hvnqj")]
+material = SubResource("ShaderMaterial_musxc")
 position = Vector2(713.00006, 124)
 tile_map = NodePath("../MapLayer")
 move_duration_per_cell = 0.2
 
 [node name="Unit2" parent="." unique_id=171869353 node_paths=PackedStringArray("tile_map") instance=ExtResource("3_hvnqj")]
+material = SubResource("ShaderMaterial_teshm")
 position = Vector2(377, 460)
 tile_map = NodePath("../MapLayer")
 move_duration_per_cell = 0.2
