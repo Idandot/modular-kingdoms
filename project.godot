@@ -13,7 +13,6 @@ config_version=5
 config/name="Simple Wargame"
 run/main_scene="uid://beqaixssfjnek"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
 
 [display]
 

@@ -3,7 +3,9 @@ extends Node2D
 @export var tilemap: TileMapLayer
 @export var highlight_layer: TileMapLayer
 
-var units: Array[Unit]
+var units: Array[Unit] = []
+var teams_count: int = 0
+var current_team: int = 0
 var selected_unit: Unit:
 	set(value):
 		if selected_unit:
@@ -16,33 +18,60 @@ func _ready() -> void:
 	for unit in get_tree().get_nodes_in_group("Units"):
 		if unit is Unit:
 			units.append(unit)
+			if unit.team > teams_count - 1:
+				teams_count = unit.team + 1
 	
-	var i: int = 0
 	for unit in units:
 		unit.movement_finished.connect(_on_movement_finished)
-		unit.set_team(i, 2)
-		i += 1
+		unit.set_team_color(teams_count)
+	
+	if !teams_count == 0:
+		_start_turn()
+
+func _start_turn() -> void:
+	_clear_highlights()
+	selected_unit = null
+	
+	var empty_team: bool = true
+	for unit in units:
+		if unit.team == current_team:
+			empty_team = false
+			unit.start_turn()
+		else:
+			unit.end_turn()
+	if empty_team:
+		_end_turn()
+
+func _end_turn() -> void:
+	if teams_count == 0:
+		return
+	
+	current_team = (current_team + 1) % teams_count
+	_start_turn()
+
+func _is_current_team(unit: Unit) -> bool:
+	return teams_count != 0 and unit.team == current_team
 
 func _unhandled_input(event: InputEvent) -> void:
-	var mouse_event: InputEventMouseButton
-	if event is InputEventMouseButton:
-		mouse_event = event
-	else:
+	if not(event is InputEventMouseButton):
 		return
-	if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT:
-		var cell := tilemap.local_to_map(tilemap.get_local_mouse_position())
-		var clicked_unit:= _get_unit_at_cell(cell)
-		if clicked_unit:
-			_select_unit(clicked_unit)
+	var mouse_event: = event as InputEventMouseButton
+	if not(mouse_event.pressed or mouse_event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	
+	var cell := tilemap.local_to_map(tilemap.get_local_mouse_position())
+	var clicked_unit:= _get_unit_at_cell(cell)
+	if clicked_unit:
+		if not _is_current_team(clicked_unit):
 			return
-		
-		if selected_unit and selected_unit.can_move_to(cell):
-			_clear_highlights()
-			selected_unit.move_to(cell)
-		else:
-			print("cannot move")
+		_select_unit(clicked_unit)
+		return
+	
+	if selected_unit and selected_unit.can_move_to(cell):
 		_clear_highlights()
-		selected_unit = null
+		selected_unit.move_to(cell)
+	_clear_highlights()
+	selected_unit = null
 
 func _select_unit(unit: Unit) -> void:
 	_clear_highlights()
@@ -54,10 +83,7 @@ func _on_movement_finished() -> void:
 	selected_unit = null
 
 func _on_end_turn_button_pressed() -> void:
-	_clear_highlights()
-	selected_unit = null
-	for unit in units:
-		unit.start_turn()
+	_end_turn()
 
 func _highlight_reachable_cells() -> void:
 	if !selected_unit:

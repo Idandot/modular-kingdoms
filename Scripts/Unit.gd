@@ -1,11 +1,11 @@
 extends AnimatedSprite2D
 class_name Unit
 
+@export var team: int
 @export var movement_points = 5
 @export var tile_map: TileMapLayer
 @export var move_duration_per_cell: float = 0.15
 
-var team: int
 var current_movement: int
 var is_moving: bool = false
 
@@ -20,12 +20,16 @@ func start_turn() -> void:
 	current_movement = movement_points
 	deactivate()
 
+func end_turn() -> void:
+	current_movement = 0
+	deactivate()
+
 func activate() -> void:
 	play(&"Active")
 
-func set_team(team_id: int, teams_number: int) -> void:
-	var hue = team_id / float(teams_number)
-	print("team_id=", team_id, " hue=", hue, " color=", Color.from_hsv(hue, 0.75, 1.0))
+func set_team_color(teams_number: int) -> void:
+	var hue = team / float(teams_number)
+	print("team_id=", team, " hue=", hue, " color=", Color.from_hsv(hue, 0.75, 1.0))
 	material.set_shader_parameter("team_color", Color.from_hsv(hue, 0.75, 1))
 
 func deactivate() -> void:
