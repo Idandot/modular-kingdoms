@@ -3,9 +3,16 @@ class_name Unit
 
 @export var team: int
 @export var movement_points = 5
-@export var tile_map: TileMapLayer
+@export var tilemap: TileMapLayer
 @export var move_duration_per_cell: float = 0.15
 
+var grid_position: Vector2i:
+	set(value):
+		grid_position = value
+		if !tilemap:
+			push_error("No tilemap")
+			return
+		global_position = tilemap.to_global(tilemap.map_to_local(value))
 var current_movement: int
 var is_moving: bool = false
 
@@ -15,6 +22,8 @@ func _ready() -> void:
 	current_movement = movement_points
 	add_to_group("Units")
 	deactivate()
+	
+	grid_position = tilemap.local_to_map(tilemap.to_local(position))
 
 func start_turn() -> void:
 	current_movement = movement_points
@@ -44,7 +53,7 @@ func can_move_to(target_cell: Vector2i) -> bool:
 		return false
 	if _is_cell_occupied(target_cell):
 		return false
-	var from_cell := tile_map.local_to_map(tile_map.to_local(global_position))
+	var from_cell := grid_position
 	if from_cell == target_cell:
 		return false
 	var path := _find_path(from_cell, target_cell)
@@ -59,12 +68,13 @@ func move_to(target_cell: Vector2i) -> void:
 	if !can_move_to(target_cell):
 		return
 	
-	var from_cell := tile_map.local_to_map(tile_map.to_local(global_position))
+	var from_cell := grid_position
 	var path := _find_path(from_cell, target_cell)
 	var cost := _path_cost(path)
 	
 	current_movement -= cost
 	await _move_along_path(path)
+	grid_position = target_cell
 	movement_finished.emit()
 
 func _find_path(origin: Vector2i, target: Vector2i) -> Array[Vector2i]:
@@ -115,7 +125,7 @@ func _path_cost(path: Array[Vector2i]) -> int:
 	return total
 
 func _get_move_cost(cell: Vector2i) -> int:
-	var data := tile_map.get_cell_tile_data(cell)
+	var data := tilemap.get_cell_tile_data(cell)
 	if data == null:
 		return -1
 	return int(data.get_custom_data("movement_cost"))
@@ -124,15 +134,15 @@ func _move_along_path(path: Array[Vector2i]) -> void:
 	is_moving = true
 	play("Running")
 	for i in range(1, path.size()):
-		var target_pos := tile_map.map_to_local(path[i])
+		var target_pos := tilemap.map_to_local(path[i])
 		var tween := create_tween()
-		tween.tween_property(self, "global_position", tile_map.to_global(target_pos), move_duration_per_cell)
+		tween.tween_property(self, "global_position", tilemap.to_global(target_pos), move_duration_per_cell)
 		await tween.finished
 	is_moving = false
 	deactivate()
 
 func get_reachable_cells() -> Dictionary:
-	var from := tile_map.local_to_map(tile_map.to_local(global_position))
+	var from := grid_position
 	var costs := {from: 0}
 	var open: Array[Vector2i] = [from]
 	
@@ -167,6 +177,6 @@ func _is_cell_occupied(cell: Vector2i) -> bool:
 	for unit in get_tree().get_nodes_in_group("Units"):
 		if unit == self:
 			continue
-		if tile_map.to_global(tile_map.map_to_local(cell)).is_equal_approx(unit.global_position):
+		if cell == unit.grid_position:
 			return true
 	return false
