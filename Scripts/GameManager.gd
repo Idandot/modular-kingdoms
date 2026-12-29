@@ -74,10 +74,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	if selected_unit and selected_unit.can_move_to(cell):
 		_clear_highlights()
-		selected_unit.move_to(cell)
+		await selected_unit.move_to(cell)
 	elif selected_unit and cell in selected_unit.get_possible_attacks():
 		_clear_highlights()
-		selected_unit.attack(cell)
+		await selected_unit.attack(cell)
 	
 	_clear_highlights()
 	selected_unit = null

@@ -85,12 +85,16 @@ tile_set = SubResource("TileSet_hvnqj")
 [node name="Unit" parent="." unique_id=156664902 node_paths=PackedStringArray("tilemap") instance=ExtResource("3_hvnqj")]
 material = SubResource("ShaderMaterial_hb1yk")
 position = Vector2(713.00006, 124)
+animation = &"Attack"
+frame_progress = 0.0
 tilemap = NodePath("../MapLayer")
 move_duration_per_cell = 0.2
 
 [node name="Unit5" parent="." unique_id=1638700011 node_paths=PackedStringArray("tilemap") instance=ExtResource("3_hvnqj")]
 material = SubResource("ShaderMaterial_u810s")
 position = Vector2(880, 124)
+animation = &"Attack"
+frame_progress = 0.0
 team = 2
 tilemap = NodePath("../MapLayer")
 move_duration_per_cell = 0.2

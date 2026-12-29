@@ -4,7 +4,8 @@ class_name Unit
 const DIR: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
 
 @export var team: int
-@export var movement_points = 5
+@export var movement_points: int = 5
+@export var damage: int = 3
 @export var tilemap: TileMapLayer
 @export var move_duration_per_cell: float = 0.15
 
@@ -75,6 +76,12 @@ func attack(target_cell: Vector2i) -> void:
 		enemy = _get_enemy_at(target_cell)
 		if enemy == null:
 			return
+	
+	flip_h = grid_position.x < enemy.grid_position.x
+	play("Attack")
+	enemy.take_damage(damage)
+	await animation_finished
+	play("Idle")
 
 func can_move_to(target_cell: Vector2i) -> bool:
 	if is_moving or current_movement <= 0:
@@ -116,12 +123,20 @@ func _get_enemy_at(cell: Vector2i) -> Unit:
 			return unit
 	return null
 
-##TODO: fix this function, must find nearest
 func _find_adjacent_cell(target: Vector2i) -> Vector2i:
+	var nearest: Vector2i = Vector2i.MAX
+	var minimum_cost: int = INT32_MAX
 	for cell in _get_adjacent_cells(target):
-		if _get_move_cost(cell) >= 0 and not _is_cell_occupied(cell):
-			return cell
-	return Vector2i.MAX
+		if _get_move_cost(cell) < 0:
+			continue
+		if _is_cell_occupied(cell):
+			continue
+		var path: Array[Vector2i] = _find_path(grid_position, cell)
+		var cost: int = _path_cost(path)
+		if minimum_cost > cost:
+			minimum_cost = cost
+			nearest = cell
+	return nearest
 
 func _find_path(origin: Vector2i, target: Vector2i) -> Array[Vector2i]:
 	var costs := {origin: 0}
