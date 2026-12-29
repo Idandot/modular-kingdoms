@@ -1,7 +1,10 @@
 extends Node2D
+class_name GameManager
 
 @export var tilemap: TileMapLayer
 @export var highlight_layer: TileMapLayer
+
+signal turn_started(team: int, teams: int)
 
 var units: Array[Unit] = []
 var teams_count: int = 0
@@ -23,7 +26,8 @@ func _ready() -> void:
 	
 	for unit in units:
 		unit.movement_finished.connect(_on_movement_finished)
-		unit.set_team_color(teams_count)
+		var hue = unit.team / float(teams_count)
+		unit.set_team_color(Color.from_hsv(hue, 0.75, 1))
 	
 	if !teams_count == 0:
 		_start_turn()
@@ -39,6 +43,8 @@ func _start_turn() -> void:
 			unit.start_turn()
 		else:
 			unit.end_turn()
+	
+	turn_started.emit(current_team, teams_count)
 	if empty_team:
 		_end_turn()
 
@@ -62,14 +68,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	var cell := tilemap.local_to_map(tilemap.get_local_mouse_position())
 	var clicked_unit:= _get_unit_at_cell(cell)
 	if clicked_unit:
-		if not _is_current_team(clicked_unit):
+		if _is_current_team(clicked_unit):
+			_select_unit(clicked_unit)
 			return
-		_select_unit(clicked_unit)
-		return
 	
 	if selected_unit and selected_unit.can_move_to(cell):
 		_clear_highlights()
 		selected_unit.move_to(cell)
+	elif selected_unit and cell in selected_unit.get_possible_attacks():
+		_clear_highlights()
+		selected_unit.attack(cell)
+	
 	_clear_highlights()
 	selected_unit = null
 
@@ -90,6 +99,8 @@ func _highlight_reachable_cells() -> void:
 		return
 	for cell in selected_unit.get_reachable_cells():
 		highlight_layer.set_cell(cell, 0, Vector2i(1,1))
+	for cell in selected_unit.get_possible_attacks():
+		highlight_layer.set_cell(cell, 0, Vector2i(1, 1))
 
 func _clear_highlights() -> void:
 	highlight_layer.clear()

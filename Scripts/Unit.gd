@@ -1,6 +1,8 @@
 extends AnimatedSprite2D
 class_name Unit
 
+const DIR: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
+
 @export var team: int
 @export var movement_points = 5
 @export var tilemap: TileMapLayer
@@ -36,10 +38,8 @@ func end_turn() -> void:
 func activate() -> void:
 	play(&"Active")
 
-func set_team_color(teams_number: int) -> void:
-	var hue = team / float(teams_number)
-	print("team_id=", team, " hue=", hue, " color=", Color.from_hsv(hue, 0.75, 1.0))
-	material.set_shader_parameter("team_color", Color.from_hsv(hue, 0.75, 1))
+func set_team_color(team_color: Color) -> void:
+	material.set_shader_parameter("team_color", team_color)
 
 func deactivate() -> void:
 	if is_moving:
@@ -47,6 +47,34 @@ func deactivate() -> void:
 	play("Idle")
 	if get_reachable_cells().size() > 1:
 		play("IdleCanMove")
+
+func can_attack(target_cell: Vector2i) -> bool:
+	if is_moving or current_movement <= 0:
+		return false
+	var enemy := _get_enemy_at(target_cell)
+	if enemy == null:
+		return false
+	var dist := grid_position.distance_to(target_cell)
+	return dist == 1
+
+func attack(target_cell: Vector2i) -> void:
+	if is_moving:
+		return 
+	var enemy := _get_enemy_at(target_cell)
+	if enemy == null:
+		return
+	
+	var dist := grid_position.distance_to(target_cell)
+	if dist > 1:
+		var approach := _find_adjacent_cell(target_cell)
+		if approach == Vector2i.MAX:
+			return
+		if !can_move_to(approach):
+			return
+		await move_to(approach)
+		enemy = _get_enemy_at(target_cell)
+		if enemy == null:
+			return
 
 func can_move_to(target_cell: Vector2i) -> bool:
 	if is_moving or current_movement <= 0:
@@ -77,6 +105,24 @@ func move_to(target_cell: Vector2i) -> void:
 	grid_position = target_cell
 	movement_finished.emit()
 
+func take_damage(amount: int) -> void:
+	print("taken %d damage" % amount)
+
+func _get_enemy_at(cell: Vector2i) -> Unit:
+	for unit in get_tree().get_nodes_in_group("Units"):
+		if unit == self:
+			continue
+		if unit.grid_position == cell and unit.team != team:
+			return unit
+	return null
+
+##TODO: fix this function, must find nearest
+func _find_adjacent_cell(target: Vector2i) -> Vector2i:
+	for cell in _get_adjacent_cells(target):
+		if _get_move_cost(cell) >= 0 and not _is_cell_occupied(cell):
+			return cell
+	return Vector2i.MAX
+
 func _find_path(origin: Vector2i, target: Vector2i) -> Array[Vector2i]:
 	var costs := {origin: 0}
 	var prev := {}
@@ -92,8 +138,7 @@ func _find_path(origin: Vector2i, target: Vector2i) -> Array[Vector2i]:
 		if current == target:
 			return _reconstruct(prev, origin, target)
 		
-		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-			var next: Vector2i = current + dir
+		for next in _get_adjacent_cells(current):
 			var step_cost := _get_move_cost(next)
 			if step_cost < 0:
 				continue
@@ -141,9 +186,9 @@ func _move_along_path(path: Array[Vector2i]) -> void:
 	is_moving = false
 	deactivate()
 
-func get_reachable_cells() -> Dictionary:
-	var from := grid_position
-	var costs := {from: 0}
+func get_reachable_cells() -> Dictionary[Vector2i, int]:
+	var from: Vector2i = grid_position
+	var costs: Dictionary[Vector2i, int]= {from: 0}
 	var open: Array[Vector2i] = [from]
 	
 	while !open.is_empty():
@@ -153,8 +198,7 @@ func get_reachable_cells() -> Dictionary:
 				current = c
 		open.erase(current)
 		
-		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-			var next: Vector2i = current + dir
+		for next in _get_adjacent_cells(current):
 			var step_cost := _get_move_cost(next)
 			if step_cost < 0:
 				continue
@@ -173,6 +217,26 @@ func get_reachable_cells() -> Dictionary:
 	
 	return costs
 
+func get_possible_attacks() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	
+	for cell in _get_adjacent_cells(grid_position):
+		if _get_enemy_at(cell) != null:
+			if not result.has(cell):
+				result.append(cell)
+	
+	var reachable: Dictionary[Vector2i, int] = get_reachable_cells()
+	for r_cell in reachable.keys():
+		if r_cell == grid_position:
+			continue
+		for cell in _get_adjacent_cells(r_cell):
+			if _get_enemy_at(cell) != null:
+				if result.has(cell):
+					continue
+				result.append(cell)
+	
+	return result
+
 func _is_cell_occupied(cell: Vector2i) -> bool:
 	for unit in get_tree().get_nodes_in_group("Units"):
 		if unit == self:
@@ -180,3 +244,9 @@ func _is_cell_occupied(cell: Vector2i) -> bool:
 		if cell == unit.grid_position:
 			return true
 	return false
+
+func _get_adjacent_cells(cell: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i]
+	for dir in DIR:
+		result.append(cell + dir)
+	return result
