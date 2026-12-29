@@ -6,6 +6,7 @@ const DIR: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector
 @export var team: int
 @export var movement_points: int = 5
 @export var damage: int = 3
+@export var health: int = 10
 @export var tilemap: TileMapLayer
 @export var move_duration_per_cell: float = 0.15
 
@@ -18,6 +19,7 @@ var grid_position: Vector2i:
 		global_position = tilemap.to_global(tilemap.map_to_local(value))
 var current_movement: int
 var is_moving: bool = false
+var attacked: bool = false
 
 signal movement_finished
 
@@ -30,6 +32,7 @@ func _ready() -> void:
 
 func start_turn() -> void:
 	current_movement = movement_points
+	attacked = false
 	deactivate()
 
 func end_turn() -> void:
@@ -52,6 +55,8 @@ func deactivate() -> void:
 func can_attack(target_cell: Vector2i) -> bool:
 	if is_moving or current_movement <= 0:
 		return false
+	if attacked:
+		return false
 	var enemy := _get_enemy_at(target_cell)
 	if enemy == null:
 		return false
@@ -59,7 +64,7 @@ func can_attack(target_cell: Vector2i) -> bool:
 	return dist == 1
 
 func attack(target_cell: Vector2i) -> void:
-	if is_moving:
+	if is_moving or attacked:
 		return 
 	var enemy := _get_enemy_at(target_cell)
 	if enemy == null:
@@ -80,6 +85,7 @@ func attack(target_cell: Vector2i) -> void:
 	flip_h = grid_position.x < enemy.grid_position.x
 	play("Attack")
 	enemy.take_damage(damage)
+	attacked = true
 	await animation_finished
 	play("Idle")
 
@@ -113,7 +119,16 @@ func move_to(target_cell: Vector2i) -> void:
 	movement_finished.emit()
 
 func take_damage(amount: int) -> void:
-	print("taken %d damage" % amount)
+	play("Damaged")
+	await animation_finished
+	play("Idle")
+	health -= amount
+	if health <= 0:
+		die()
+
+func die() -> void:
+	visible = false
+	grid_position = Vector2i.MAX
 
 func _get_enemy_at(cell: Vector2i) -> Unit:
 	for unit in get_tree().get_nodes_in_group("Units"):

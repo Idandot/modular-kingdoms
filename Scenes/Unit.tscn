@@ -3,6 +3,7 @@
 [ext_resource type="Shader" uid="uid://bdps0rl1wguxu" path="res://Shaders/Unit.gdshader" id="1_lqx2h"]
 [ext_resource type="Texture2D" uid="uid://xydpr5baj4j1" path="res://Resources/Unit.png" id="1_ypl2c"]
 [ext_resource type="Script" uid="uid://bwrj1rk48vwu3" path="res://Scripts/Unit.gd" id="2_lqx2h"]
+[ext_resource type="Texture2D" uid="uid://dfvv87y860kyv" path="res://Resources/UnitDamage.png" id="3_8mmvs"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2n4df"]
 resource_local_to_scene = true
@@ -70,6 +71,42 @@ region = Rect2(0, 48, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_pim51"]
 atlas = ExtResource("1_ypl2c")
 region = Rect2(16, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bn6fq"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dcdq5"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k6v23"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lwciq"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_742ik"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4rtpo"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_omdcc"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ydnos"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m82fs"]
+atlas = ExtResource("3_8mmvs")
+region = Rect2(48, 16, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_raq51"]
 atlas = ExtResource("1_ypl2c")
@@ -146,6 +183,38 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_bn6fq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dcdq5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k6v23")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lwciq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_742ik")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4rtpo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_omdcc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ydnos")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m82fs")
+}],
+"loop": 0,
+"name": &"Damaged",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_raq51")
 }],
 "loop": 1,
@@ -176,6 +245,5 @@ animations = [{
 material = SubResource("ShaderMaterial_2n4df")
 scale = Vector2(3.5, 3.5)
 sprite_frames = SubResource("SpriteFrames_c58w5")
-animation = &"Active"
-frame_progress = 0.36516258
+animation = &"Damaged"
 script = ExtResource("2_lqx2h")

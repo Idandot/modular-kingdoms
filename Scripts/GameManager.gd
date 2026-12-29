@@ -36,17 +36,13 @@ func _start_turn() -> void:
 	_clear_highlights()
 	selected_unit = null
 	
-	var empty_team: bool = true
 	for unit in units:
 		if unit.team == current_team:
-			empty_team = false
 			unit.start_turn()
 		else:
 			unit.end_turn()
 	
 	turn_started.emit(current_team, teams_count)
-	if empty_team:
-		_end_turn()
 
 func _end_turn() -> void:
 	if teams_count == 0:
@@ -100,7 +96,7 @@ func _highlight_reachable_cells() -> void:
 	for cell in selected_unit.get_reachable_cells():
 		highlight_layer.set_cell(cell, 0, Vector2i(1,1))
 	for cell in selected_unit.get_possible_attacks():
-		highlight_layer.set_cell(cell, 0, Vector2i(1, 1))
+		highlight_layer.set_cell(cell, 0, Vector2i(2, 1))
 
 func _clear_highlights() -> void:
 	highlight_layer.clear()
