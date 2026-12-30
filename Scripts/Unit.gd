@@ -141,9 +141,10 @@ func die() -> void:
 	corpse.apply_impulse(Vector2(randf_range(-200, 200), -600))
 	corpse.apply_torque(randf_range(-30, 30))
 	visible = false
-	
-	await get_tree().create_timer(2).timeout
 	grid_position = Vector2i.MAX
+	
+	await get_tree().create_timer(4).timeout
+	corpse.queue_free()
 
 func _get_enemy_at(cell: Vector2i) -> Unit:
 	for unit in get_tree().get_nodes_in_group("Units"):
