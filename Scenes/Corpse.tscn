@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://b71wioi1ljugy"]
+
+[ext_resource type="Shader" uid="uid://bdps0rl1wguxu" path="res://Shaders/Unit.gdshader" id="1_r4x44"]
+[ext_resource type="Texture2D" uid="uid://dfvv87y860kyv" path="res://Resources/UnitDamage.png" id="2_xoet0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7myji"]
+shader = ExtResource("1_r4x44")
+shader_parameter/replace_color = Color(0.412, 0.416, 0.416, 1)
+shader_parameter/team_color = Color(1, 1, 1, 1)
+shader_parameter/tolerance = 0.02
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7myji"]
+radius = 1.0
+
+[node name="Corpse" type="RigidBody2D" unique_id=1611235004]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1805230356]
+material = SubResource("ShaderMaterial_7myji")
+scale = Vector2(3.5, 3.5)
+texture = ExtResource("2_xoet0")
+hframes = 5
+vframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1484076502]
+shape = SubResource("CircleShape2D_7myji")

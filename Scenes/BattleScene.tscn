@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://ctqevxcafnkv4" path="res://Resources/Art.png" id="1_ttbo7"]
 [ext_resource type="PackedScene" uid="uid://dn5yahvusk724" path="res://Scenes/Unit.tscn" id="3_hvnqj"]
 [ext_resource type="Shader" uid="uid://bdps0rl1wguxu" path="res://Shaders/Unit.gdshader" id="4_musxc"]
-[ext_resource type="Script" uid="uid://dqter3uemkshu" path="res://Scenes/CurrentTeamRect.gd" id="5_hb1yk"]
+[ext_resource type="Script" uid="uid://dqter3uemkshu" path="res://Scripts/CurrentTeamRect.gd" id="5_hb1yk"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_b278l"]
 texture = ExtResource("1_ttbo7")
@@ -33,13 +33,6 @@ texture = ExtResource("1_ttbo7")
 sources/0 = SubResource("TileSetAtlasSource_hvnqj")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hb1yk"]
-resource_local_to_scene = true
-shader = ExtResource("4_musxc")
-shader_parameter/replace_color = Color(0.412, 0.416, 0.416, 1)
-shader_parameter/team_color = Color(0, 0, 1, 1)
-shader_parameter/tolerance = 0.02
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_u810s"]
 resource_local_to_scene = true
 shader = ExtResource("4_musxc")
 shader_parameter/replace_color = Color(0.412, 0.416, 0.416, 1)
@@ -93,16 +86,6 @@ tile_set = SubResource("TileSet_hvnqj")
 material = SubResource("ShaderMaterial_hb1yk")
 position = Vector2(713.00006, 124)
 animation = &"Attack"
-frame_progress = 0.0
-tilemap = NodePath("../MapLayer")
-move_duration_per_cell = 0.2
-
-[node name="Unit5" parent="." unique_id=1638700011 node_paths=PackedStringArray("tilemap") instance=ExtResource("3_hvnqj")]
-material = SubResource("ShaderMaterial_u810s")
-position = Vector2(97.00006, 132)
-animation = &"Attack"
-frame_progress = 0.0
-team = 2
 tilemap = NodePath("../MapLayer")
 move_duration_per_cell = 0.2
 
@@ -116,7 +99,6 @@ move_duration_per_cell = 0.2
 [node name="Unit4" parent="." unique_id=1839390499 node_paths=PackedStringArray("tilemap") instance=ExtResource("3_hvnqj")]
 material = SubResource("ShaderMaterial_47u5s")
 position = Vector2(317, 403)
-frame_progress = 0.0
 team = 1
 tilemap = NodePath("../MapLayer")
 move_duration_per_cell = 0.2

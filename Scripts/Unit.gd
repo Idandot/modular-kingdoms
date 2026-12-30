@@ -9,6 +9,7 @@ const DIR: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector
 @export var health: int = 10
 @export var tilemap: TileMapLayer
 @export var move_duration_per_cell: float = 0.15
+@export var corpse_scene: PackedScene
 
 var grid_position: Vector2i:
 	set(value):
@@ -28,6 +29,8 @@ func _ready() -> void:
 	add_to_group("Units")
 	deactivate()
 	
+	if !tilemap:
+		return
 	grid_position = tilemap.local_to_map(tilemap.to_local(position))
 
 func start_turn() -> void:
@@ -127,7 +130,19 @@ func take_damage(amount: int) -> void:
 		die()
 
 func die() -> void:
+	if is_moving:
+		return
+	is_moving = true
+	remove_from_group("Units")
+	
+	var corpse: RigidBody2D = corpse_scene.instantiate()
+	get_tree().root.add_child(corpse)
+	corpse.global_position = global_position
+	corpse.apply_impulse(Vector2(randf_range(-200, 200), -600))
+	corpse.apply_torque(randf_range(-30, 30))
 	visible = false
+	
+	await get_tree().create_timer(2).timeout
 	grid_position = Vector2i.MAX
 
 func _get_enemy_at(cell: Vector2i) -> Unit:
@@ -200,12 +215,16 @@ func _path_cost(path: Array[Vector2i]) -> int:
 	return total
 
 func _get_move_cost(cell: Vector2i) -> int:
+	if !tilemap:
+		return 0
 	var data := tilemap.get_cell_tile_data(cell)
 	if data == null:
 		return -1
 	return int(data.get_custom_data("movement_cost"))
 
 func _move_along_path(path: Array[Vector2i]) -> void:
+	if !tilemap:
+		return
 	is_moving = true
 	play("Running")
 	for i in range(1, path.size()):

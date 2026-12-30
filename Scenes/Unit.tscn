@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://xydpr5baj4j1" path="res://Resources/Unit.png" id="1_ypl2c"]
 [ext_resource type="Script" uid="uid://bwrj1rk48vwu3" path="res://Scripts/Unit.gd" id="2_lqx2h"]
 [ext_resource type="Texture2D" uid="uid://dfvv87y860kyv" path="res://Resources/UnitDamage.png" id="3_8mmvs"]
+[ext_resource type="PackedScene" uid="uid://b71wioi1ljugy" path="res://Scenes/Corpse.tscn" id="5_x1v5g"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2n4df"]
 resource_local_to_scene = true
@@ -247,3 +248,4 @@ scale = Vector2(3.5, 3.5)
 sprite_frames = SubResource("SpriteFrames_c58w5")
 animation = &"Damaged"
 script = ExtResource("2_lqx2h")
+corpse_scene = ExtResource("5_x1v5g")

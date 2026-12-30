@@ -55,10 +55,13 @@ func _is_current_team(unit: Unit) -> bool:
 	return teams_count != 0 and unit.team == current_team
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Input.is_action_just_pressed("EndTurn"):
+		_on_end_turn_button_pressed()
+	
 	if not(event is InputEventMouseButton):
 		return
 	var mouse_event: = event as InputEventMouseButton
-	if not(mouse_event.pressed or mouse_event.button_index == MOUSE_BUTTON_LEFT):
+	if not mouse_event.pressed or mouse_event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	
 	var cell := tilemap.local_to_map(tilemap.get_local_mouse_position())
